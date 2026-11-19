@@ -1,0 +1,22 @@
+﻿@model portfolio.Models.Project
+@{
+    ViewData["Title"] = "Delete Project";
+}
+
+<h1 class="h2 fw-bold mb-3">Delete Project</h1>
+
+@if (ViewBag.Error != null)
+{
+    <div class="alert alert-danger shadow-sm border-start border-danger border-4" role="alert">
+        @ViewBag.Error
+    </div>
+}
+
+<div class="card card-body shadow-sm border-0 rounded-4" style="max-width: 38rem;">
+    <p class="mb-3">Are you sure you want to delete project <strong>@Model.Title</strong>?</p>
+    <form asp-action="Delete" asp-route-id="@Model.ProjectId" method="post" class="d-flex gap-2">
+        <input type="hidden" asp-for="ProjectId" />
+        <button type="submit" class="btn btn-danger">Delete</button>
+        <a asp-action="Details" asp-route-id="@Model.ProjectId" class="btn btn-outline-secondary">Cancel</a>
+    </form>
+</div>

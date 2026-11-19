@@ -1,0 +1,76 @@
+﻿@model portfolio.Models.Project
+@{
+    ViewData["Title"] = Model.Title;
+    var isEditor = ViewBag.IsEditor == true;
+    var videoId = System.Text.RegularExpressions.Regex.Match(
+        Model.VideoUrl ?? "",
+        @"(?:v=|youtu\.be/|shorts/)([A-Za-z0-9_-]{11})").Groups[1].Value;
+}
+
+<div class="mb-3">
+    <a asp-action="Index" class="btn btn-link px-0">&larr; Back to Projects</a>
+</div>
+
+<div class="card shadow-sm border-0 rounded-4 p-4 mb-4 bg-white">
+    <div class="d-flex justify-content-between align-items-start flex-wrap gap-2">
+        <div>
+            <span class="badge bg-dark mb-2">@Model.CourseCode &mdash; @Model.CourseTitle</span>
+            <h1 class="h2 fw-bold mb-2">@Model.Title</h1>
+            <p class="text-secondary">@Model.Summary</p>
+            @if (!string.IsNullOrWhiteSpace(Model.RepoUrl))
+            {
+                <p class="mb-0">
+                    <strong>Repository:</strong>
+                    <a href="@Model.RepoUrl" target="_blank" rel="noopener noreferrer">@Model.RepoUrl</a>
+                </p>
+            }
+        </div>
+        @if (isEditor)
+        {
+            <div class="d-flex gap-2">
+                <a asp-action="Edit" asp-route-id="@Model.ProjectId" class="btn btn-outline-secondary btn-sm">Edit Project &amp; Images</a>
+                <a asp-action="Delete" asp-route-id="@Model.ProjectId" class="btn btn-outline-danger btn-sm">Delete</a>
+            </div>
+        }
+    </div>
+
+    @if (videoId != "")
+    {
+        <div class="mt-4">
+            <h2 class="h5 fw-bold mb-2">Video Walkthrough</h2>
+            <div class="ratio ratio-16x9" style="max-width: 560px;">
+                <iframe src="https://www.youtube.com/embed/@videoId" title="Project demo" allowfullscreen></iframe>
+            </div>
+        </div>
+    }
+</div>
+
+<h2 class="h4 fw-bold mb-3">Project Images</h2>
+
+@if (Model.Images.Count == 0)
+{
+    <div class="alert alert-light border">No images attached to this project.</div>
+}
+else
+{
+    <div class="row g-3">
+        @foreach (var img in Model.Images)
+        {
+            <div class="col-md-6">
+                <div class="card shadow-sm border-0 rounded-4 overflow-hidden bg-white h-100">
+                    <img src="@img.ImageUrl" alt="@(img.Caption ?? Model.Title)" class="card-img-top" style="max-height: 280px; object-fit: cover;" />
+                    <div class="card-body">
+                        <p class="mb-2 text-muted">@(img.Caption ?? "Project screenshot")</p>
+                        @if (isEditor)
+                        {
+                            <div class="d-flex gap-2">
+                                <a asp-controller="ProjectImages" asp-action="Edit" asp-route-id="@img.ImageId" class="btn btn-sm btn-outline-secondary">Edit Image</a>
+                                <a asp-controller="ProjectImages" asp-action="Delete" asp-route-id="@img.ImageId" class="btn btn-sm btn-outline-danger">Delete Image</a>
+                            </div>
+                        }
+                    </div>
+                </div>
+            </div>
+        }
+    </div>
+}

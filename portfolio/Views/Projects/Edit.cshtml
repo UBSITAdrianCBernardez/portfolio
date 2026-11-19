@@ -1,0 +1,58 @@
+﻿@model portfolio.Models.ProjectFormViewModel
+@{
+    ViewData["Title"] = "Edit Project";
+}
+
+<h1 class="h2 fw-bold mb-3">Edit Project</h1>
+
+<form asp-action="Edit" asp-route-id="@Model.ProjectId" method="post" class="card card-body shadow-sm border-0 rounded-4" style="max-width: 44rem;">
+    <input type="hidden" asp-for="ProjectId" />
+    <div asp-validation-summary="ModelOnly" class="alert alert-danger py-2"></div>
+
+    <div class="mb-3">
+        <label asp-for="CourseId" class="form-label fw-semibold">Course</label>
+        <select asp-for="CourseId" asp-items="ViewBag.Courses" class="form-select">
+            <option value="">-- Choose a course --</option>
+        </select>
+        <span asp-validation-for="CourseId" class="text-danger small"></span>
+    </div>
+
+    <div class="mb-3">
+        <label asp-for="Title" class="form-label fw-semibold">Project Title</label>
+        <input asp-for="Title" class="form-control" />
+        <span asp-validation-for="Title" class="text-danger small"></span>
+    </div>
+
+    <div class="mb-3">
+        <label asp-for="Summary" class="form-label fw-semibold">Summary</label>
+        <textarea asp-for="Summary" rows="4" class="form-control"></textarea>
+        <span asp-validation-for="Summary" class="text-danger small"></span>
+    </div>
+
+    <div class="mb-3">
+        <label asp-for="VideoUrl" class="form-label fw-semibold">YouTube Video URL</label>
+        <input asp-for="VideoUrl" class="form-control" />
+        <span asp-validation-for="VideoUrl" class="text-danger small"></span>
+    </div>
+
+    <div class="mb-3">
+        <label asp-for="RepoUrl" class="form-label fw-semibold">Repository URL</label>
+        <input asp-for="RepoUrl" class="form-control" />
+        <span asp-validation-for="RepoUrl" class="text-danger small"></span>
+    </div>
+
+    <div class="mb-3">
+        <label asp-for="ImageUrlsText" class="form-label fw-semibold">Image URLs (one per line)</label>
+        <textarea asp-for="ImageUrlsText" rows="5" class="form-control font-monospace"></textarea>
+        <span asp-validation-for="ImageUrlsText" class="text-danger small"></span>
+    </div>
+
+    <div class="d-flex gap-2">
+        <button type="submit" class="btn btn-primary">Save Changes</button>
+        <a asp-action="Details" asp-route-id="@Model.ProjectId" class="btn btn-outline-secondary">Cancel</a>
+    </div>
+</form>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

@@ -1,0 +1,38 @@
+﻿@model portfolio.Models.Course
+@{
+    ViewData["Title"] = "Edit Course";
+}
+
+<h1 class="h2 fw-bold mb-3">Edit Course</h1>
+
+<form asp-action="Edit" asp-route-id="@Model.CourseId" method="post" class="card card-body shadow-sm border-0 rounded-4" style="max-width: 38rem;">
+    <input type="hidden" asp-for="CourseId" />
+    <div asp-validation-summary="ModelOnly" class="alert alert-danger py-2"></div>
+
+    <div class="mb-3">
+        <label asp-for="CourseCode" class="form-label fw-semibold">Course Code</label>
+        <input asp-for="CourseCode" class="form-control" />
+        <span asp-validation-for="CourseCode" class="text-danger small"></span>
+    </div>
+
+    <div class="mb-3">
+        <label asp-for="CourseTitle" class="form-label fw-semibold">Course Title</label>
+        <input asp-for="CourseTitle" class="form-control" />
+        <span asp-validation-for="CourseTitle" class="text-danger small"></span>
+    </div>
+
+    <div class="mb-3">
+        <label asp-for="TermTaken" class="form-label fw-semibold">Term Taken</label>
+        <input asp-for="TermTaken" class="form-control" />
+        <span asp-validation-for="TermTaken" class="text-danger small"></span>
+    </div>
+
+    <div class="d-flex gap-2">
+        <button type="submit" class="btn btn-primary">Update Course</button>
+        <a asp-action="Index" class="btn btn-outline-secondary">Cancel</a>
+    </div>
+</form>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

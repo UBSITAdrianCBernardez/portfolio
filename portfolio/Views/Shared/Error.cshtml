@@ -1,0 +1,20 @@
+﻿@model ErrorViewModel
+@{
+    ViewData["Title"] = "Something Went Wrong";
+}
+
+<div class="card shadow-sm border-0 rounded-4 p-4 bg-white">
+    <h1 class="h3 text-danger mb-2">Something went wrong</h1>
+    <p class="text-muted">
+        An unexpected error occurred while processing your request. Please try again or return to the portfolio.
+    </p>
+    @if (Model.ShowRequestId)
+    {
+        <p class="small text-muted mb-3">
+            <strong>Request ID:</strong> <code>@Model.RequestId</code>
+        </p>
+    }
+    <div>
+        <a asp-controller="Courses" asp-action="Index" class="btn btn-primary">Back to Courses</a>
+    </div>
+</div>
