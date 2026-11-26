@@ -1,31 +1,447 @@
+:root {
+    --paper: #f3efe6;
+    --paper-deep: #e8e1d3;
+    --draft-ink: #161c24;
+    --draft-muted: #586370;
+    --blueprint-cobalt: #1d4e89;
+    --blueprint-cobalt-deep: #12345e;
+    --signal-amber: #b85d19;
+    --signal-amber-wash: rgba(184, 93, 25, 0.11);
+    --grid-line: rgba(22, 28, 36, 0.11);
+    --grid-major: rgba(29, 78, 137, 0.16);
+    --rule-sharp: 1px solid var(--draft-ink);
+    --rule-faint: 1px solid var(--grid-line);
+    --font-display: "Bahnschrift", "DIN Alternate", "Arial Narrow", "Segoe UI", sans-serif;
+    --font-body: "Segoe UI", system-ui, -apple-system, sans-serif;
+    --font-mono: "Cascadia Code", "Fira Code", Consolas, monospace;
+}
+
+* {
+    box-sizing: border-box;
+}
+
 html {
-  font-size: 14px;
-}
-
-@media (min-width: 768px) {
-  html {
-    font-size: 16px;
-  }
-}
-
-.btn:focus, .btn:active:focus, .btn-link.nav-link:focus, .form-control:focus, .form-check-input:focus {
-  box-shadow: 0 0 0 0.1rem white, 0 0 0 0.25rem #258cfb;
-}
-
-html {
-  position: relative;
-  min-height: 100%;
+    font-size: 15px;
+    scroll-behavior: smooth;
 }
 
 body {
-  margin-bottom: 60px;
+    margin: 0;
+    background-color: var(--paper);
+    color: var(--draft-ink);
+    font-family: var(--font-body);
+    line-height: 1.6;
+    min-height: 100vh;
+    /* Fine technical graph grid */
+    background-image: linear-gradient(to right, var(--grid-line) 1px, transparent 1px), linear-gradient(to bottom, var(--grid-line) 1px, transparent 1px), linear-gradient(to right, var(--grid-major) 1px, transparent 1px), linear-gradient(to bottom, var(--grid-major) 1px, transparent 1px);
+    background-size: 24px 24px, 24px 24px, 120px 120px, 120px 120px;
+    background-position: -1px -1px;
 }
 
-.form-floating > .form-control-plaintext::placeholder, .form-floating > .form-control::placeholder {
-  color: var(--bs-secondary-color);
-  text-align: end;
+/* Top Drafting Bar */
+.navbar {
+    background-color: var(--paper) !important;
+    border-bottom: 2px solid var(--draft-ink) !important;
+    box-shadow: none !important;
+    padding-top: 0.65rem;
+    padding-bottom: 0.65rem;
 }
 
-.form-floating > .form-control-plaintext:focus::placeholder, .form-floating > .form-control:focus::placeholder {
-  text-align: start;
+.navbar-brand {
+    font-family: var(--font-mono);
+    font-weight: 700;
+    font-size: 0.95rem;
+    text-transform: uppercase;
+    letter-spacing: 0.12em;
+    color: var(--draft-ink) !important;
+    border: var(--rule-sharp);
+    padding: 0.3rem 0.65rem;
+    background: var(--paper-deep);
 }
+
+.nav-link {
+    font-family: var(--font-mono);
+    font-size: 0.82rem;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--draft-muted) !important;
+    padding: 0.4rem 0.75rem !important;
+    position: relative;
+}
+
+    .nav-link:hover,
+    .nav-link:focus {
+        color: var(--blueprint-cobalt) !important;
+    }
+
+        .nav-link:hover::after {
+            content: "";
+            position: absolute;
+            left: 0.75rem;
+            right: 0.75rem;
+            bottom: 0.15rem;
+            height: 2px;
+            background-color: var(--blueprint-cobalt);
+        }
+
+/* Role / Mode Stamp */
+.mode-stamp {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    padding: 0.32rem 0.7rem;
+    border: var(--rule-sharp);
+}
+
+.mode-stamp--viewer {
+    background-color: var(--paper-deep);
+    color: var(--blueprint-cobalt);
+}
+
+.mode-stamp--editor {
+    background-color: var(--signal-amber-wash);
+    color: var(--signal-amber);
+    border-color: var(--signal-amber);
+}
+
+/* Architectural Title Block (like a CAD drawing border) */
+.title-block {
+    background-color: var(--paper);
+    border: 2px solid var(--draft-ink);
+    border-left: 6px solid var(--blueprint-cobalt);
+    padding: 1.5rem 1.75rem;
+    margin-bottom: 1.75rem;
+    position: relative;
+}
+
+.title-block__tag {
+    font-family: var(--font-mono);
+    font-size: 0.72rem;
+    text-transform: uppercase;
+    letter-spacing: 0.14em;
+    color: var(--blueprint-cobalt);
+    margin-bottom: 0.35rem;
+    display: block;
+}
+
+.title-block h1,
+.title-block h2 {
+    font-family: var(--font-display);
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.02em;
+    margin: 0 0 0.35rem 0;
+    color: var(--draft-ink);
+}
+
+.title-block p {
+    margin: 0;
+    color: var(--draft-muted);
+    max-width: 68ch;
+}
+
+/* Technical Specimen Panels (replaces plain cards) */
+.specimen-panel {
+    background-color: var(--paper);
+    border: var(--rule-sharp);
+    padding: 1.25rem;
+    position: relative;
+    height: 100%;
+    transition: transform 0.15s ease, box-shadow 0.15s ease;
+}
+
+    /* Corner crosshairs */
+    .specimen-panel::before {
+        content: "+";
+        position: absolute;
+        top: -0.55rem;
+        right: 0.45rem;
+        font-family: var(--font-mono);
+        font-size: 0.85rem;
+        color: var(--blueprint-cobalt);
+        background: var(--paper);
+        padding: 0 0.25rem;
+        line-height: 1;
+    }
+
+    .specimen-panel:hover {
+        transform: translate(-3px, -3px);
+        box-shadow: 4px 4px 0 var(--draft-ink);
+    }
+
+.specimen-index {
+    font-family: var(--font-mono);
+    font-size: 0.72rem;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    color: var(--signal-amber);
+    text-transform: uppercase;
+}
+
+.course-tag {
+    display: inline-block;
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    color: var(--blueprint-cobalt);
+    background: rgba(29, 78, 137, 0.08);
+    border: 1px solid rgba(29, 78, 137, 0.35);
+    padding: 0.15rem 0.5rem;
+}
+
+/* Ledger Table */
+.ledger-wrap {
+    background: var(--paper);
+    border: 2px solid var(--draft-ink);
+    overflow-x: auto;
+}
+
+.table {
+    --bs-table-bg: transparent;
+    --bs-table-hover-bg: rgba(29, 78, 137, 0.05);
+    border-color: var(--grid-line);
+    margin: 0;
+}
+
+    .table thead th {
+        font-family: var(--font-mono);
+        font-size: 0.74rem;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.1em;
+        background-color: var(--paper-deep);
+        color: var(--draft-ink);
+        border-bottom: 2px solid var(--draft-ink) !important;
+        padding: 0.8rem 0.95rem;
+        white-space: nowrap;
+    }
+
+    .table tbody td {
+        padding: 0.85rem 0.95rem;
+        border-bottom: var(--rule-faint);
+        vertical-align: middle;
+    }
+
+/* Crisp Stamped Buttons */
+.btn {
+    border-radius: 0;
+    font-family: var(--font-mono);
+    font-size: 0.78rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    padding: 0.48rem 0.9rem;
+    transition: transform 0.12s ease, box-shadow 0.12s ease, background-color 0.12s ease;
+}
+
+    .btn:active {
+        transform: translate(1px, 1px);
+    }
+
+.btn-primary,
+.btn-draft {
+    background-color: var(--blueprint-cobalt);
+    border: var(--rule-sharp);
+    color: #ffffff;
+}
+
+    .btn-primary:hover,
+    .btn-draft:hover {
+        background-color: var(--blueprint-cobalt-deep);
+        color: #ffffff;
+        box-shadow: 2px 2px 0 var(--draft-ink);
+    }
+
+.btn-signal {
+    background-color: var(--signal-amber);
+    border: var(--rule-sharp);
+    color: #ffffff;
+}
+
+    .btn-signal:hover {
+        background-color: #964910;
+        color: #ffffff;
+        box-shadow: 2px 2px 0 var(--draft-ink);
+    }
+
+.btn-outline-secondary,
+.btn-outline-draft {
+    background-color: var(--paper);
+    border: var(--rule-sharp);
+    color: var(--draft-ink);
+}
+
+    .btn-outline-secondary:hover,
+    .btn-outline-draft:hover {
+        background-color: var(--paper-deep);
+        color: var(--draft-ink);
+        box-shadow: 2px 2px 0 var(--draft-ink);
+    }
+
+/* Forms & Validation Callouts */
+.form-control,
+.form-select {
+    border-radius: 0;
+    border: var(--rule-sharp);
+    background-color: #fcfaf5;
+    color: var(--draft-ink);
+    font-size: 0.92rem;
+    padding: 0.58rem 0.78rem;
+}
+
+    .form-control:focus,
+    .form-select:focus {
+        background-color: #ffffff;
+        border-color: var(--blueprint-cobalt);
+        box-shadow: 3px 3px 0 rgba(29, 78, 137, 0.25);
+    }
+
+.field-validation-error,
+.validation-summary-errors {
+    font-family: var(--font-mono);
+    font-size: 0.78rem;
+    color: var(--signal-amber);
+    font-weight: 600;
+}
+
+/* Media Frames */
+.blueprint-frame {
+    border: 2px solid var(--draft-ink);
+    background-color: var(--paper-deep);
+    padding: 0.4rem;
+}
+
+    .blueprint-frame img {
+        width: 100%;
+        aspect-ratio: 16 / 10;
+        object-fit: cover;
+        display: block;
+        border: var(--rule-faint);
+    }
+
+.video-stage {
+    position: relative;
+    width: 100%;
+    aspect-ratio: 16 / 9;
+    border: 2px solid var(--draft-ink);
+    background-color: var(--draft-ink);
+}
+
+    .video-stage iframe {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        border: 0;
+    }
+
+footer.footer {
+    border-top: 2px solid var(--draft-ink) !important;
+    background-color: var(--paper);
+    font-family: var(--font-mono);
+    font-size: 0.76rem;
+    letter-spacing: 0.06em;
+    color: var(--draft-muted);
+}
+
+/* Visible Role Switcher in Navbar */
+.role-switcher {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    flex-shrink: 0;
+}
+
+.role-switch-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    background-color: var(--signal-amber);
+    color: #ffffff !important;
+    border: 2px solid var(--draft-ink);
+    box-shadow: 2px 2px 0 var(--draft-ink);
+    font-family: var(--font-mono);
+    font-size: 0.76rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    padding: 0.36rem 0.75rem;
+    cursor: pointer;
+    white-space: nowrap;
+}
+
+    .role-switch-btn:hover,
+    .role-switch-btn:focus {
+        background-color: #964910;
+        color: #ffffff !important;
+        transform: translate(-1px, -1px);
+        box-shadow: 3px 3px 0 var(--draft-ink);
+    }
+
+.role-switch-btn--viewer {
+    background-color: var(--blueprint-cobalt);
+}
+
+    .role-switch-btn--viewer:hover,
+    .role-switch-btn--viewer:focus {
+        background-color: var(--blueprint-cobalt-deep);
+    }
+
+/* High-contrast override for navbar mode badge & Switch to Editor/Viewer button */
+.navbar .badge,
+.navbar .mode-stamp,
+.navbar span[class*="mode"] {
+    background-color: #12345e !important;
+    color: #ffffff !important;
+    -webkit-text-fill-color: #ffffff !important;
+    border: 2px solid #161c24 !important;
+    border-radius: 0 !important;
+    font-family: "Cascadia Code", "Fira Code", Consolas, monospace !important;
+    font-size: 0.75rem !important;
+    font-weight: 700 !important;
+    text-transform: uppercase !important;
+    letter-spacing: 0.08em !important;
+    padding: 0.38rem 0.7rem !important;
+    opacity: 1 !important;
+    visibility: visible !important;
+}
+
+.navbar button[type="submit"],
+.navbar a.btn,
+.navbar .btn,
+.navbar .role-switch-btn {
+    background-color: #b85d19 !important;
+    color: #ffffff !important;
+    -webkit-text-fill-color: #ffffff !important;
+    border: 2px solid #161c24 !important;
+    border-radius: 0 !important;
+    box-shadow: 2px 2px 0 #161c24 !important;
+    font-family: "Cascadia Code", "Fira Code", Consolas, monospace !important;
+    font-size: 0.78rem !important;
+    font-weight: 700 !important;
+    text-transform: uppercase !important;
+    letter-spacing: 0.08em !important;
+    padding: 0.38rem 0.8rem !important;
+    opacity: 1 !important;
+    visibility: visible !important;
+}
+
+    .navbar button[type="submit"]:hover,
+    .navbar button[type="submit"]:focus,
+    .navbar a.btn:hover,
+    .navbar a.btn:focus,
+    .navbar .btn:hover,
+    .navbar .btn:focus,
+    .navbar .role-switch-btn:hover,
+    .navbar .role-switch-btn:focus {
+        background-color: #8c420c !important;
+        color: #ffffff !important;
+        -webkit-text-fill-color: #ffffff !important;
+        border-color: #161c24 !important;
+    }
