@@ -1,4 +1,5 @@
 ﻿using Npgsql;
+using NpgsqlTypes;
 using portfolio.Models;
 
 namespace portfolio.Data;
@@ -13,12 +14,16 @@ public class ProjectRepository(NpgsqlDataSource dataSource)
             SELECT p.project_id, p.course_id, c.course_code, c.course_title, p.title, p.summary, p.video_url, p.repo_url
             FROM portfolio.project p
             JOIN portfolio.course c ON c.course_id = p.course_id
-            WHERE (@course_id IS NULL OR p.course_id = @course_id)
+            WHERE (@course_id::bigint IS NULL OR p.course_id = @course_id::bigint)
             ORDER BY p.project_id DESC;
             """;
 
         await using var cmd = _dataSource.CreateCommand(sql);
-        cmd.Parameters.AddWithValue("course_id", (object?)courseId ?? DBNull.Value);
+        cmd.Parameters.Add(new NpgsqlParameter<long?>("course_id", NpgsqlDbType.Bigint)
+        {
+            TypedValue = courseId
+        });
+
         await using var reader = await cmd.ExecuteReaderAsync();
         var projects = new List<Project>();
 
@@ -36,11 +41,14 @@ public class ProjectRepository(NpgsqlDataSource dataSource)
                 RepoUrl = reader.IsDBNull(7) ? null : reader.GetString(7)
             });
         }
+
         return projects;
     }
 
     public async Task<Project?> GetByIdAsync(long id)
     {
+        await using var conn = await _dataSource.OpenConnectionAsync();
+
         const string sql = """
             SELECT p.project_id, p.course_id, c.course_code, c.course_title, p.title, p.summary, p.video_url, p.repo_url
             FROM portfolio.project p
@@ -48,24 +56,25 @@ public class ProjectRepository(NpgsqlDataSource dataSource)
             WHERE p.project_id = @id;
             """;
 
-        await using var cmd = _dataSource.CreateCommand(sql);
-        cmd.Parameters.AddWithValue("id", id);
-        await using var reader = await cmd.ExecuteReaderAsync();
-        if (!await reader.ReadAsync()) return null;
-
-        var project = new Project
+        Project? project;
+        await using (var cmd = new NpgsqlCommand(sql, conn))
         {
-            ProjectId = reader.GetInt64(0),
-            CourseId = reader.GetInt64(1),
-            CourseCode = reader.GetString(2),
-            CourseTitle = reader.GetString(3),
-            Title = reader.GetString(4),
-            Summary = reader.GetString(5),
-            VideoUrl = reader.IsDBNull(6) ? null : reader.GetString(6),
-            RepoUrl = reader.IsDBNull(7) ? null : reader.GetString(7)
-        };
+            cmd.Parameters.Add(new NpgsqlParameter<long>("id", NpgsqlDbType.Bigint) { TypedValue = id });
+            await using var reader = await cmd.ExecuteReaderAsync();
+            if (!await reader.ReadAsync()) return null;
 
-        await reader.CloseAsync();
+            project = new Project
+            {
+                ProjectId = reader.GetInt64(0),
+                CourseId = reader.GetInt64(1),
+                CourseCode = reader.GetString(2),
+                CourseTitle = reader.GetString(3),
+                Title = reader.GetString(4),
+                Summary = reader.GetString(5),
+                VideoUrl = reader.IsDBNull(6) ? null : reader.GetString(6),
+                RepoUrl = reader.IsDBNull(7) ? null : reader.GetString(7)
+            };
+        }
 
         const string imgSql = """
             SELECT image_id, project_id, image_url, caption
@@ -74,18 +83,20 @@ public class ProjectRepository(NpgsqlDataSource dataSource)
             ORDER BY image_id ASC;
             """;
 
-        await using var imgCmd = _dataSource.CreateCommand(imgSql);
-        imgCmd.Parameters.AddWithValue("id", id);
-        await using var imgReader = await imgCmd.ExecuteReaderAsync();
-        while (await imgReader.ReadAsync())
+        await using (var imgCmd = new NpgsqlCommand(imgSql, conn))
         {
-            project.Images.Add(new ProjectImage
+            imgCmd.Parameters.Add(new NpgsqlParameter<long>("id", NpgsqlDbType.Bigint) { TypedValue = id });
+            await using var imgReader = await imgCmd.ExecuteReaderAsync();
+            while (await imgReader.ReadAsync())
             {
-                ImageId = imgReader.GetInt64(0),
-                ProjectId = imgReader.GetInt64(1),
-                ImageUrl = imgReader.GetString(2),
-                Caption = imgReader.IsDBNull(3) ? null : imgReader.GetString(3)
-            });
+                project.Images.Add(new ProjectImage
+                {
+                    ImageId = imgReader.GetInt64(0),
+                    ProjectId = imgReader.GetInt64(1),
+                    ImageUrl = imgReader.GetString(2),
+                    Caption = imgReader.IsDBNull(3) ? null : imgReader.GetString(3)
+                });
+            }
         }
 
         return project;
@@ -107,12 +118,17 @@ public class ProjectRepository(NpgsqlDataSource dataSource)
             long newProjectId;
             await using (var cmd = new NpgsqlCommand(insertProjectSql, conn, tx))
             {
-                cmd.Parameters.AddWithValue("course_id", form.CourseId);
+                cmd.Parameters.Add(new NpgsqlParameter<long>("course_id", NpgsqlDbType.Bigint) { TypedValue = form.CourseId });
                 cmd.Parameters.AddWithValue("title", form.Title.Trim());
                 cmd.Parameters.AddWithValue("summary", form.Summary.Trim());
                 cmd.Parameters.AddWithValue("video_url", string.IsNullOrWhiteSpace(form.VideoUrl) ? DBNull.Value : form.VideoUrl.Trim());
                 cmd.Parameters.AddWithValue("repo_url", string.IsNullOrWhiteSpace(form.RepoUrl) ? DBNull.Value : form.RepoUrl.Trim());
-                newProjectId = Convert.ToInt64(await cmd.ExecuteScalarAsync());
+
+                var result = await cmd.ExecuteScalarAsync();
+                if (result is null or DBNull)
+                    throw new InvalidOperationException("Failed to retrieve newly created project_id.");
+
+                newProjectId = Convert.ToInt64(result);
             }
 
             const string insertImgSql = """
@@ -123,7 +139,7 @@ public class ProjectRepository(NpgsqlDataSource dataSource)
             foreach (var url in imageUrls)
             {
                 await using var imgCmd = new NpgsqlCommand(insertImgSql, conn, tx);
-                imgCmd.Parameters.AddWithValue("project_id", newProjectId);
+                imgCmd.Parameters.Add(new NpgsqlParameter<long>("project_id", NpgsqlDbType.Bigint) { TypedValue = newProjectId });
                 imgCmd.Parameters.AddWithValue("image_url", url);
                 await imgCmd.ExecuteNonQueryAsync();
             }
@@ -153,8 +169,8 @@ public class ProjectRepository(NpgsqlDataSource dataSource)
 
             await using (var cmd = new NpgsqlCommand(updateProjectSql, conn, tx))
             {
-                cmd.Parameters.AddWithValue("id", form.ProjectId);
-                cmd.Parameters.AddWithValue("course_id", form.CourseId);
+                cmd.Parameters.Add(new NpgsqlParameter<long>("id", NpgsqlDbType.Bigint) { TypedValue = form.ProjectId });
+                cmd.Parameters.Add(new NpgsqlParameter<long>("course_id", NpgsqlDbType.Bigint) { TypedValue = form.CourseId });
                 cmd.Parameters.AddWithValue("title", form.Title.Trim());
                 cmd.Parameters.AddWithValue("summary", form.Summary.Trim());
                 cmd.Parameters.AddWithValue("video_url", string.IsNullOrWhiteSpace(form.VideoUrl) ? DBNull.Value : form.VideoUrl.Trim());
@@ -162,24 +178,27 @@ public class ProjectRepository(NpgsqlDataSource dataSource)
                 await cmd.ExecuteNonQueryAsync();
             }
 
-            const string deleteImgsSql = "DELETE FROM portfolio.project_image WHERE project_id = @id;";
-            await using (var delCmd = new NpgsqlCommand(deleteImgsSql, conn, tx))
+            if (imageUrls.Count > 0)
             {
-                delCmd.Parameters.AddWithValue("id", form.ProjectId);
-                await delCmd.ExecuteNonQueryAsync();
-            }
+                const string deleteImgsSql = "DELETE FROM portfolio.project_image WHERE project_id = @id;";
+                await using (var delCmd = new NpgsqlCommand(deleteImgsSql, conn, tx))
+                {
+                    delCmd.Parameters.Add(new NpgsqlParameter<long>("id", NpgsqlDbType.Bigint) { TypedValue = form.ProjectId });
+                    await delCmd.ExecuteNonQueryAsync();
+                }
 
-            const string insertImgSql = """
-                INSERT INTO portfolio.project_image (project_id, image_url)
-                VALUES (@project_id, @image_url);
-                """;
+                const string insertImgSql = """
+                    INSERT INTO portfolio.project_image (project_id, image_url)
+                    VALUES (@project_id, @image_url);
+                    """;
 
-            foreach (var url in imageUrls)
-            {
-                await using var imgCmd = new NpgsqlCommand(insertImgSql, conn, tx);
-                imgCmd.Parameters.AddWithValue("project_id", form.ProjectId);
-                imgCmd.Parameters.AddWithValue("image_url", url);
-                await imgCmd.ExecuteNonQueryAsync();
+                foreach (var url in imageUrls)
+                {
+                    await using var imgCmd = new NpgsqlCommand(insertImgSql, conn, tx);
+                    imgCmd.Parameters.Add(new NpgsqlParameter<long>("project_id", NpgsqlDbType.Bigint) { TypedValue = form.ProjectId });
+                    imgCmd.Parameters.AddWithValue("image_url", url);
+                    await imgCmd.ExecuteNonQueryAsync();
+                }
             }
 
             await tx.CommitAsync();
@@ -195,7 +214,7 @@ public class ProjectRepository(NpgsqlDataSource dataSource)
     {
         const string sql = "DELETE FROM portfolio.project WHERE project_id = @id;";
         await using var cmd = _dataSource.CreateCommand(sql);
-        cmd.Parameters.AddWithValue("id", id);
+        cmd.Parameters.Add(new NpgsqlParameter<long>("id", NpgsqlDbType.Bigint) { TypedValue = id });
         await cmd.ExecuteNonQueryAsync();
     }
 }

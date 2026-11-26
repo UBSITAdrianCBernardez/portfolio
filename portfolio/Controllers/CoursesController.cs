@@ -33,7 +33,7 @@ public class CoursesController(CourseRepository courses, ProjectRepository proje
 
     public IActionResult Create()
     {
-        if (!IsEditor) return Forbid();
+        if (!IsEditor) return StatusCode(StatusCodes.Status403Forbidden);
         return View(new Course());
     }
 
@@ -41,7 +41,7 @@ public class CoursesController(CourseRepository courses, ProjectRepository proje
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> Create(Course course)
     {
-        if (!IsEditor) return Forbid();
+        if (!IsEditor) return StatusCode(StatusCodes.Status403Forbidden);
 
         if (!ModelState.IsValid)
             return View(course);
@@ -65,7 +65,7 @@ public class CoursesController(CourseRepository courses, ProjectRepository proje
 
     public async Task<IActionResult> Edit(long? id)
     {
-        if (!IsEditor) return Forbid();
+        if (!IsEditor) return StatusCode(StatusCodes.Status403Forbidden);
         if (id is null) return NotFound();
 
         var course = await _courses.GetByIdAsync(id.Value);
@@ -78,7 +78,7 @@ public class CoursesController(CourseRepository courses, ProjectRepository proje
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> Edit(long id, Course course)
     {
-        if (!IsEditor) return Forbid();
+        if (!IsEditor) return StatusCode(StatusCodes.Status403Forbidden);
         if (id != course.CourseId) return NotFound();
 
         if (!ModelState.IsValid)
@@ -103,7 +103,7 @@ public class CoursesController(CourseRepository courses, ProjectRepository proje
 
     public async Task<IActionResult> Delete(long? id)
     {
-        if (!IsEditor) return Forbid();
+        if (!IsEditor) return StatusCode(StatusCodes.Status403Forbidden);
         if (id is null) return NotFound();
 
         var course = await _courses.GetByIdAsync(id.Value);
@@ -116,7 +116,7 @@ public class CoursesController(CourseRepository courses, ProjectRepository proje
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> DeleteConfirmed(long id)
     {
-        if (!IsEditor) return Forbid();
+        if (!IsEditor) return StatusCode(StatusCodes.Status403Forbidden);
 
         var course = await _courses.GetByIdAsync(id);
         if (course is null) return NotFound();

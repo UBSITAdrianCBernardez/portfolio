@@ -40,7 +40,7 @@ public class ProjectsController(ProjectRepository projects, CourseRepository cou
 
         foreach (var line in lines)
         {
-            if (!Regex.IsMatch(line, @"^https?://[^\s]+$", RegexOptions.IgnoreCase) || !ImageUrlRegex.IsMatch(line))
+            if (!ImageUrlRegex.IsMatch(line))
             {
                 ModelState.AddModelError(nameof(ProjectFormViewModel.ImageUrlsText),
                     $"Invalid image URL \"{line}\". Each line must be a valid http:// or https:// URL.");
@@ -83,7 +83,7 @@ public class ProjectsController(ProjectRepository projects, CourseRepository cou
 
     public async Task<IActionResult> Create(long? courseId = null)
     {
-        if (!IsEditor) return Forbid();
+        if (!IsEditor) return StatusCode(StatusCodes.Status403Forbidden);
 
         await PopulateCoursesDropdownAsync(courseId);
         return View(new ProjectFormViewModel { CourseId = courseId ?? 0 });
@@ -93,7 +93,7 @@ public class ProjectsController(ProjectRepository projects, CourseRepository cou
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> Create(ProjectFormViewModel form)
     {
-        if (!IsEditor) return Forbid();
+        if (!IsEditor) return StatusCode(StatusCodes.Status403Forbidden);
 
         var urlsValid = TryParseAndValidateImageUrls(form.ImageUrlsText, out var imageUrls);
         if (!ModelState.IsValid || !urlsValid)
@@ -126,7 +126,7 @@ public class ProjectsController(ProjectRepository projects, CourseRepository cou
 
     public async Task<IActionResult> Edit(long? id)
     {
-        if (!IsEditor) return Forbid();
+        if (!IsEditor) return StatusCode(StatusCodes.Status403Forbidden);
         if (id is null) return NotFound();
 
         var project = await _projects.GetByIdAsync(id.Value);
@@ -151,7 +151,7 @@ public class ProjectsController(ProjectRepository projects, CourseRepository cou
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> Edit(long id, ProjectFormViewModel form)
     {
-        if (!IsEditor) return Forbid();
+        if (!IsEditor) return StatusCode(StatusCodes.Status403Forbidden);
         if (id != form.ProjectId) return NotFound();
 
         var urlsValid = TryParseAndValidateImageUrls(form.ImageUrlsText, out var imageUrls);
@@ -185,7 +185,7 @@ public class ProjectsController(ProjectRepository projects, CourseRepository cou
 
     public async Task<IActionResult> Delete(long? id)
     {
-        if (!IsEditor) return Forbid();
+        if (!IsEditor) return StatusCode(StatusCodes.Status403Forbidden);
         if (id is null) return NotFound();
 
         var project = await _projects.GetByIdAsync(id.Value);
@@ -198,7 +198,7 @@ public class ProjectsController(ProjectRepository projects, CourseRepository cou
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> DeleteConfirmed(long id)
     {
-        if (!IsEditor) return Forbid();
+        if (!IsEditor) return StatusCode(StatusCodes.Status403Forbidden);
 
         var project = await _projects.GetByIdAsync(id);
         if (project is null) return NotFound();

@@ -1,4 +1,5 @@
 ﻿using Npgsql;
+using NpgsqlTypes;
 using portfolio.Models;
 
 namespace portfolio.Data;
@@ -32,6 +33,7 @@ public class CourseRepository(NpgsqlDataSource dataSource)
                 ProjectCount = Convert.ToInt32(reader.GetInt64(4))
             });
         }
+
         return list;
     }
 
@@ -44,7 +46,8 @@ public class CourseRepository(NpgsqlDataSource dataSource)
             """;
 
         await using var cmd = _dataSource.CreateCommand(sql);
-        cmd.Parameters.AddWithValue("id", id);
+        cmd.Parameters.Add(new NpgsqlParameter<long>("id", NpgsqlDbType.Bigint) { TypedValue = id });
+
         await using var reader = await cmd.ExecuteReaderAsync();
         if (!await reader.ReadAsync()) return null;
 
@@ -65,9 +68,9 @@ public class CourseRepository(NpgsqlDataSource dataSource)
             """;
 
         await using var cmd = _dataSource.CreateCommand(sql);
-        cmd.Parameters.AddWithValue("code", course.CourseCode.Trim().ToUpperInvariant());
-        cmd.Parameters.AddWithValue("title", course.CourseTitle.Trim());
-        cmd.Parameters.AddWithValue("term", course.TermTaken.Trim());
+        cmd.Parameters.AddWithValue("code", (course.CourseCode ?? string.Empty).Trim().ToUpperInvariant());
+        cmd.Parameters.AddWithValue("title", (course.CourseTitle ?? string.Empty).Trim());
+        cmd.Parameters.AddWithValue("term", (course.TermTaken ?? string.Empty).Trim());
         await cmd.ExecuteNonQueryAsync();
     }
 
@@ -80,10 +83,10 @@ public class CourseRepository(NpgsqlDataSource dataSource)
             """;
 
         await using var cmd = _dataSource.CreateCommand(sql);
-        cmd.Parameters.AddWithValue("id", course.CourseId);
-        cmd.Parameters.AddWithValue("code", course.CourseCode.Trim().ToUpperInvariant());
-        cmd.Parameters.AddWithValue("title", course.CourseTitle.Trim());
-        cmd.Parameters.AddWithValue("term", course.TermTaken.Trim());
+        cmd.Parameters.Add(new NpgsqlParameter<long>("id", NpgsqlDbType.Bigint) { TypedValue = course.CourseId });
+        cmd.Parameters.AddWithValue("code", (course.CourseCode ?? string.Empty).Trim().ToUpperInvariant());
+        cmd.Parameters.AddWithValue("title", (course.CourseTitle ?? string.Empty).Trim());
+        cmd.Parameters.AddWithValue("term", (course.TermTaken ?? string.Empty).Trim());
         await cmd.ExecuteNonQueryAsync();
     }
 
@@ -91,7 +94,7 @@ public class CourseRepository(NpgsqlDataSource dataSource)
     {
         const string sql = "DELETE FROM portfolio.course WHERE course_id = @id;";
         await using var cmd = _dataSource.CreateCommand(sql);
-        cmd.Parameters.AddWithValue("id", id);
+        cmd.Parameters.Add(new NpgsqlParameter<long>("id", NpgsqlDbType.Bigint) { TypedValue = id });
         await cmd.ExecuteNonQueryAsync();
     }
 }
