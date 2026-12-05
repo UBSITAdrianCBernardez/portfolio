@@ -1,17 +1,20 @@
 :root {
-    --paper: #f3efe6;
-    --paper-deep: #e8e1d3;
-    --draft-ink: #161c24;
-    --draft-muted: #586370;
-    --blueprint-cobalt: #1d4e89;
-    --blueprint-cobalt-deep: #12345e;
-    --signal-amber: #b85d19;
-    --signal-amber-wash: rgba(184, 93, 25, 0.11);
-    --grid-line: rgba(22, 28, 36, 0.11);
-    --grid-major: rgba(29, 78, 137, 0.16);
-    --rule-sharp: 1px solid var(--draft-ink);
-    --rule-faint: 1px solid var(--grid-line);
-    --font-display: "Bahnschrift", "DIN Alternate", "Arial Narrow", "Segoe UI", sans-serif;
+    --paper: #eef2f6;
+    --paper-deep: #dfe7ef;
+    --surface: #ffffff;
+    --draft-ink: #0b1120;
+    --draft-muted: #475569;
+    --blueprint-cobalt: #0284c7;
+    --blueprint-cobalt-deep: #0369a1;
+    --signal-amber: #ea580c;
+    --cyber-emerald: #059669;
+    --grid-line: rgba(11, 17, 32, 0.065);
+    --grid-node: rgba(2, 132, 199, 0.28);
+    --rule-sharp: 2px solid var(--draft-ink);
+    --rule-faint: 1px solid rgba(11, 17, 32, 0.12);
+    --shadow-hard: 5px 5px 0 var(--draft-ink);
+    --shadow-hard-sm: 2px 2px 0 var(--draft-ink);
+    --font-display: "Bahnschrift", "Segoe UI", system-ui, sans-serif;
     --font-body: "Segoe UI", system-ui, -apple-system, sans-serif;
     --font-mono: "Cascadia Code", "Fira Code", Consolas, monospace;
 }
@@ -25,6 +28,11 @@ html {
     scroll-behavior: smooth;
 }
 
+::selection {
+    background-color: var(--draft-ink);
+    color: #38bdf8;
+}
+
 body {
     margin: 0;
     background-color: var(--paper);
@@ -32,96 +40,135 @@ body {
     font-family: var(--font-body);
     line-height: 1.6;
     min-height: 100vh;
-    /* Fine technical graph grid */
-    background-image: linear-gradient(to right, var(--grid-line) 1px, transparent 1px), linear-gradient(to bottom, var(--grid-line) 1px, transparent 1px), linear-gradient(to right, var(--grid-major) 1px, transparent 1px), linear-gradient(to bottom, var(--grid-major) 1px, transparent 1px);
-    background-size: 24px 24px, 24px 24px, 120px 120px, 120px 120px;
+    /* PCB trace grid with solder-pad intersection nodes */
+    background-image: radial-gradient(var(--grid-node) 1.25px, transparent 1.25px), linear-gradient(to right, var(--grid-line) 1px, transparent 1px), linear-gradient(to bottom, var(--grid-line) 1px, transparent 1px);
+    background-size: 28px 28px, 28px 28px, 28px 28px;
     background-position: -1px -1px;
 }
 
-/* Top Drafting Bar */
+/* =========================================================
+   TOP COMMAND BAR (NAVBAR)
+   ========================================================= */
 .navbar {
-    background-color: var(--paper) !important;
-    border-bottom: 2px solid var(--draft-ink) !important;
-    box-shadow: none !important;
-    padding-top: 0.65rem;
-    padding-bottom: 0.65rem;
+    background-color: var(--draft-ink) !important;
+    border-bottom: 3px solid var(--blueprint-cobalt) !important;
+    box-shadow: 0 4px 0 rgba(11, 17, 32, 0.12) !important;
+    padding-top: 0.7rem;
+    padding-bottom: 0.7rem;
 }
 
 .navbar-brand {
     font-family: var(--font-mono);
-    font-weight: 700;
-    font-size: 0.95rem;
+    font-weight: 800;
+    font-size: 0.92rem;
     text-transform: uppercase;
     letter-spacing: 0.12em;
     color: var(--draft-ink) !important;
-    border: var(--rule-sharp);
-    padding: 0.3rem 0.65rem;
-    background: var(--paper-deep);
+    background-color: #38bdf8;
+    border: 2px solid #ffffff;
+    padding: 0.32rem 0.85rem;
+    clip-path: polygon(8px 0, 100% 0, 100% calc(100% - 8px), calc(100% - 8px) 100%, 0 100%, 0 8px);
+    transition: transform 0.12s ease, background-color 0.12s ease;
 }
+
+    .navbar-brand::before {
+        content: "[SYS] ";
+        font-weight: 700;
+        opacity: 0.8;
+    }
+
+    .navbar-brand:hover {
+        background-color: #7dd3fc;
+        transform: translateY(-1px);
+    }
 
 .nav-link {
     font-family: var(--font-mono);
     font-size: 0.82rem;
+    font-weight: 700;
     text-transform: uppercase;
-    letter-spacing: 0.08em;
-    color: var(--draft-muted) !important;
-    padding: 0.4rem 0.75rem !important;
+    letter-spacing: 0.1em;
+    color: #cbd5e1 !important;
+    padding: 0.42rem 0.85rem !important;
     position: relative;
 }
 
     .nav-link:hover,
-    .nav-link:focus {
-        color: var(--blueprint-cobalt) !important;
+    .nav-link:focus,
+    .nav-link.active {
+        color: #38bdf8 !important;
     }
 
-        .nav-link:hover::after {
-            content: "";
-            position: absolute;
-            left: 0.75rem;
-            right: 0.75rem;
-            bottom: 0.15rem;
-            height: 2px;
-            background-color: var(--blueprint-cobalt);
+        .nav-link:hover::before,
+        .nav-link.active::before {
+            content: "// ";
+            color: var(--signal-amber);
         }
 
-/* Role / Mode Stamp */
-.mode-stamp {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.4rem;
-    font-family: var(--font-mono);
-    font-size: 0.75rem;
-    font-weight: 700;
+/* =========================================================
+   PAGE HEADERS & CHAMFERED TELEMETRY BLOCKS
+   ========================================================= */
+main > h1,
+.container > h1 {
+    font-family: var(--font-display);
+    font-weight: 800;
+    font-size: 2.1rem;
     text-transform: uppercase;
-    letter-spacing: 0.1em;
-    padding: 0.32rem 0.7rem;
-    border: var(--rule-sharp);
+    letter-spacing: 0.03em;
+    color: var(--draft-ink);
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    margin-bottom: 0.25rem;
 }
 
-.mode-stamp--viewer {
-    background-color: var(--paper-deep);
-    color: var(--blueprint-cobalt);
-}
+    main > h1::before,
+    .container > h1::before {
+        content: "NODE";
+        font-family: var(--font-mono);
+        font-size: 0.72rem;
+        font-weight: 800;
+        letter-spacing: 0.12em;
+        color: #ffffff;
+        background-color: var(--blueprint-cobalt);
+        border: 1.5px solid var(--draft-ink);
+        padding: 0.22rem 0.55rem;
+    }
 
-.mode-stamp--editor {
-    background-color: var(--signal-amber-wash);
-    color: var(--signal-amber);
-    border-color: var(--signal-amber);
-}
+    main > h1 + p,
+    .container > h1 + p {
+        font-family: var(--font-mono);
+        font-size: 0.82rem;
+        color: var(--draft-muted);
+        margin-bottom: 1.5rem;
+    }
 
-/* Architectural Title Block (like a CAD drawing border) */
 .title-block {
-    background-color: var(--paper);
+    background-color: var(--surface);
     border: 2px solid var(--draft-ink);
-    border-left: 6px solid var(--blueprint-cobalt);
-    padding: 1.5rem 1.75rem;
+    border-left: 8px solid var(--blueprint-cobalt);
+    padding: 1.4rem 1.7rem;
     margin-bottom: 1.75rem;
     position: relative;
+    clip-path: polygon(0 0, calc(100% - 18px) 0, 100% 18px, 100% 100%, 0 100%);
 }
+
+    .title-block::after {
+        content: "STATUS: ONLINE // 200 OK";
+        position: absolute;
+        top: 0.65rem;
+        right: 1.5rem;
+        font-family: var(--font-mono);
+        font-size: 0.68rem;
+        font-weight: 700;
+        letter-spacing: 0.08em;
+        color: var(--cyber-emerald);
+    }
 
 .title-block__tag {
     font-family: var(--font-mono);
     font-size: 0.72rem;
+    font-weight: 700;
     text-transform: uppercase;
     letter-spacing: 0.14em;
     color: var(--blueprint-cobalt);
@@ -134,7 +181,6 @@ body {
     font-family: var(--font-display);
     font-weight: 800;
     text-transform: uppercase;
-    letter-spacing: 0.02em;
     margin: 0 0 0.35rem 0;
     color: var(--draft-ink);
 }
@@ -145,33 +191,41 @@ body {
     max-width: 68ch;
 }
 
-/* Technical Specimen Panels (replaces plain cards) */
-.specimen-panel {
-    background-color: var(--paper);
-    border: var(--rule-sharp);
-    padding: 1.25rem;
+/* =========================================================
+   CHAMFERED HARDWARE BLADE CARDS (PROJECTS & PANELS)
+   ========================================================= */
+.specimen-panel,
+.card {
+    background-color: var(--surface) !important;
+    border: 2px solid var(--draft-ink) !important;
+    border-left: 6px solid var(--draft-ink) !important;
+    border-radius: 0 !important;
+    padding: 1.35rem 1.35rem 1.35rem 1.45rem;
     position: relative;
     height: 100%;
-    transition: transform 0.15s ease, box-shadow 0.15s ease;
+    clip-path: polygon(0 0, calc(100% - 16px) 0, 100% 16px, 100% 100%, 12px 100%, 0 calc(100% - 12px));
+    transition: transform 0.15s ease, border-left-color 0.15s ease, background-color 0.15s ease;
 }
 
-    /* Corner crosshairs */
-    .specimen-panel::before {
-        content: "+";
+    .specimen-panel::after,
+    .card::after {
+        content: "0xNODE";
         position: absolute;
-        top: -0.55rem;
-        right: 0.45rem;
+        bottom: 0.55rem;
+        right: 0.85rem;
         font-family: var(--font-mono);
-        font-size: 0.85rem;
-        color: var(--blueprint-cobalt);
-        background: var(--paper);
-        padding: 0 0.25rem;
-        line-height: 1;
+        font-size: 0.64rem;
+        font-weight: 700;
+        letter-spacing: 0.1em;
+        color: rgba(11, 17, 32, 0.28);
+        pointer-events: none;
     }
 
-    .specimen-panel:hover {
+    .specimen-panel:hover,
+    .card:hover {
         transform: translate(-3px, -3px);
-        box-shadow: 4px 4px 0 var(--draft-ink);
+        border-left-color: var(--blueprint-cobalt) !important;
+        background-color: #fafdff !important;
     }
 
 .specimen-index {
@@ -179,66 +233,118 @@ body {
     font-size: 0.72rem;
     font-weight: 700;
     letter-spacing: 0.1em;
-    color: var(--signal-amber);
+    color: var(--cyber-emerald);
     text-transform: uppercase;
 }
 
 .course-tag {
     display: inline-block;
     font-family: var(--font-mono);
-    font-size: 0.75rem;
+    font-size: 0.74rem;
     font-weight: 700;
     letter-spacing: 0.08em;
-    color: var(--blueprint-cobalt);
-    background: rgba(29, 78, 137, 0.08);
-    border: 1px solid rgba(29, 78, 137, 0.35);
-    padding: 0.15rem 0.5rem;
+    color: #38bdf8;
+    background-color: var(--draft-ink);
+    padding: 0.2rem 0.6rem;
+    clip-path: polygon(6px 0, 100% 0, 100% calc(100% - 6px), calc(100% - 6px) 100%, 0 100%, 0 6px);
 }
 
-/* Ledger Table */
-.ledger-wrap {
-    background: var(--paper);
+/* =========================================================
+   TELEMETRY DATA MATRIX (COURSES TABLE)
+   ========================================================= */
+.ledger-wrap,
+.table-responsive {
+    background: var(--surface);
     border: 2px solid var(--draft-ink);
+    border-left: 6px solid var(--blueprint-cobalt);
+    box-shadow: var(--shadow-hard);
+    position: relative;
     overflow-x: auto;
+    font-variant-numeric: tabular-nums;
 }
 
 .table {
-    --bs-table-bg: transparent;
-    --bs-table-hover-bg: rgba(29, 78, 137, 0.05);
-    border-color: var(--grid-line);
+    --bs-table-bg: var(--surface);
+    --bs-table-hover-bg: rgba(2, 132, 199, 0.07);
+    border-color: var(--rule-faint);
     margin: 0;
 }
 
     .table thead th {
         font-family: var(--font-mono);
         font-size: 0.74rem;
-        font-weight: 700;
+        font-weight: 800;
         text-transform: uppercase;
-        letter-spacing: 0.1em;
-        background-color: var(--paper-deep);
-        color: var(--draft-ink);
-        border-bottom: 2px solid var(--draft-ink) !important;
-        padding: 0.8rem 0.95rem;
+        letter-spacing: 0.12em;
+        background-color: var(--draft-ink) !important;
+        color: #f8fafc !important;
+        border-bottom: 2px solid var(--blueprint-cobalt) !important;
+        padding: 0.9rem 1rem;
         white-space: nowrap;
     }
 
+    .table tbody tr {
+        transition: background-color 0.12s ease;
+    }
+
+        .table tbody tr:nth-child(even) {
+            background-color: #f8fafc;
+        }
+
+        .table tbody tr:hover {
+            background-color: rgba(2, 132, 199, 0.09) !important;
+        }
+
     .table tbody td {
-        padding: 0.85rem 0.95rem;
+        padding: 0.9rem 1rem;
         border-bottom: var(--rule-faint);
         vertical-align: middle;
     }
 
-/* Crisp Stamped Buttons */
+        /* Course Code as a hardware bus tag */
+        .table tbody td:first-child {
+            font-family: var(--font-mono);
+            font-weight: 800;
+            letter-spacing: 0.07em;
+            color: var(--blueprint-cobalt-deep);
+        }
+
+            .table tbody td:first-child::before {
+                content: "▸ ";
+                color: var(--signal-amber);
+            }
+
+    /* Chamfered counter badge */
+    .table .badge {
+        border-radius: 0 !important;
+        font-family: var(--font-mono);
+        font-size: 0.76rem;
+        font-weight: 800;
+        padding: 0.35rem 0.65rem;
+        background-color: var(--paper-deep) !important;
+        color: var(--draft-ink) !important;
+        border: 1.5px solid var(--draft-ink);
+    }
+
+/* =========================================================
+   BEVELED TACTICAL BUTTONS, FORMS & MEDIA FRAMES
+   ========================================================= */
 .btn {
-    border-radius: 0;
+    border-radius: 0 !important;
     font-family: var(--font-mono);
-    font-size: 0.78rem;
-    font-weight: 700;
+    font-size: 0.76rem;
+    font-weight: 800;
     text-transform: uppercase;
-    letter-spacing: 0.08em;
-    padding: 0.48rem 0.9rem;
-    transition: transform 0.12s ease, box-shadow 0.12s ease, background-color 0.12s ease;
+    letter-spacing: 0.09em;
+    padding: 0.48rem 0.95rem;
+    border: 2px solid var(--draft-ink);
+    clip-path: polygon(7px 0, 100% 0, 100% calc(100% - 7px), calc(100% - 7px) 100%, 0 100%, 0 7px);
+    transition: transform 0.12s ease, background-color 0.12s ease, color 0.12s ease;
 }
+
+    .btn:hover {
+        transform: translate(-1px, -1px);
+    }
 
     .btn:active {
         transform: translate(1px, 1px);
@@ -246,75 +352,68 @@ body {
 
 .btn-primary,
 .btn-draft {
-    background-color: var(--blueprint-cobalt);
-    border: var(--rule-sharp);
-    color: #ffffff;
+    background-color: var(--blueprint-cobalt) !important;
+    border-color: var(--draft-ink) !important;
+    color: #ffffff !important;
 }
 
     .btn-primary:hover,
     .btn-draft:hover {
-        background-color: var(--blueprint-cobalt-deep);
-        color: #ffffff;
-        box-shadow: 2px 2px 0 var(--draft-ink);
+        background-color: var(--draft-ink) !important;
+        color: #38bdf8 !important;
     }
 
 .btn-signal {
-    background-color: var(--signal-amber);
-    border: var(--rule-sharp);
-    color: #ffffff;
+    background-color: var(--signal-amber) !important;
+    border-color: var(--draft-ink) !important;
+    color: #ffffff !important;
 }
 
-    .btn-signal:hover {
-        background-color: #964910;
-        color: #ffffff;
-        box-shadow: 2px 2px 0 var(--draft-ink);
-    }
-
+.btn-outline-primary,
 .btn-outline-secondary,
 .btn-outline-draft {
-    background-color: var(--paper);
-    border: var(--rule-sharp);
-    color: var(--draft-ink);
+    background-color: var(--surface) !important;
+    border-color: var(--draft-ink) !important;
+    color: var(--draft-ink) !important;
 }
 
+    .btn-outline-primary:hover,
     .btn-outline-secondary:hover,
     .btn-outline-draft:hover {
-        background-color: var(--paper-deep);
-        color: var(--draft-ink);
-        box-shadow: 2px 2px 0 var(--draft-ink);
+        background-color: var(--draft-ink) !important;
+        color: #38bdf8 !important;
     }
 
-/* Forms & Validation Callouts */
 .form-control,
 .form-select {
-    border-radius: 0;
-    border: var(--rule-sharp);
-    background-color: #fcfaf5;
-    color: var(--draft-ink);
-    font-size: 0.92rem;
+    border-radius: 0 !important;
+    border: 2px solid var(--draft-ink) !important;
+    background-color: var(--surface) !important;
+    color: var(--draft-ink) !important;
+    font-family: var(--font-mono);
+    font-size: 0.88rem;
     padding: 0.58rem 0.78rem;
 }
 
     .form-control:focus,
     .form-select:focus {
-        background-color: #ffffff;
-        border-color: var(--blueprint-cobalt);
-        box-shadow: 3px 3px 0 rgba(29, 78, 137, 0.25);
+        border-color: var(--blueprint-cobalt) !important;
+        box-shadow: 3px 3px 0 var(--blueprint-cobalt) !important;
     }
 
 .field-validation-error,
 .validation-summary-errors {
     font-family: var(--font-mono);
     font-size: 0.78rem;
-    color: var(--signal-amber);
-    font-weight: 600;
+    color: #dc2626;
+    font-weight: 700;
 }
 
-/* Media Frames */
 .blueprint-frame {
     border: 2px solid var(--draft-ink);
     background-color: var(--paper-deep);
     padding: 0.4rem;
+    box-shadow: var(--shadow-hard);
 }
 
     .blueprint-frame img {
@@ -331,6 +430,7 @@ body {
     aspect-ratio: 16 / 9;
     border: 2px solid var(--draft-ink);
     background-color: var(--draft-ink);
+    box-shadow: var(--shadow-hard);
 }
 
     .video-stage iframe {
@@ -343,71 +443,37 @@ body {
 
 footer.footer {
     border-top: 2px solid var(--draft-ink) !important;
-    background-color: var(--paper);
+    background-color: var(--surface);
     font-family: var(--font-mono);
     font-size: 0.76rem;
     letter-spacing: 0.06em;
     color: var(--draft-muted);
 }
 
-/* Visible Role Switcher in Navbar */
+/* =========================================================
+   HIGH-CONTRAST NAVBAR ROLE SWITCHER OVERRIDES
+   ========================================================= */
 .role-switcher {
     display: inline-flex;
     align-items: center;
-    gap: 0.5rem;
+    gap: 0.55rem;
     flex-shrink: 0;
 }
 
-.role-switch-btn {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.4rem;
-    background-color: var(--signal-amber);
-    color: #ffffff !important;
-    border: 2px solid var(--draft-ink);
-    box-shadow: 2px 2px 0 var(--draft-ink);
-    font-family: var(--font-mono);
-    font-size: 0.76rem;
-    font-weight: 700;
-    text-transform: uppercase;
-    letter-spacing: 0.08em;
-    padding: 0.36rem 0.75rem;
-    cursor: pointer;
-    white-space: nowrap;
-}
-
-    .role-switch-btn:hover,
-    .role-switch-btn:focus {
-        background-color: #964910;
-        color: #ffffff !important;
-        transform: translate(-1px, -1px);
-        box-shadow: 3px 3px 0 var(--draft-ink);
-    }
-
-.role-switch-btn--viewer {
-    background-color: var(--blueprint-cobalt);
-}
-
-    .role-switch-btn--viewer:hover,
-    .role-switch-btn--viewer:focus {
-        background-color: var(--blueprint-cobalt-deep);
-    }
-
-/* High-contrast override for navbar mode badge & Switch to Editor/Viewer button */
 .navbar .badge,
 .navbar .mode-stamp,
 .navbar span[class*="mode"] {
-    background-color: #12345e !important;
-    color: #ffffff !important;
-    -webkit-text-fill-color: #ffffff !important;
-    border: 2px solid #161c24 !important;
+    background-color: #1e293b !important;
+    color: #38bdf8 !important;
+    -webkit-text-fill-color: #38bdf8 !important;
+    border: 1.5px solid #38bdf8 !important;
     border-radius: 0 !important;
-    font-family: "Cascadia Code", "Fira Code", Consolas, monospace !important;
+    font-family: var(--font-mono) !important;
     font-size: 0.75rem !important;
-    font-weight: 700 !important;
+    font-weight: 800 !important;
     text-transform: uppercase !important;
     letter-spacing: 0.08em !important;
-    padding: 0.38rem 0.7rem !important;
+    padding: 0.38rem 0.75rem !important;
     opacity: 1 !important;
     visibility: visible !important;
 }
@@ -416,18 +482,18 @@ footer.footer {
 .navbar a.btn,
 .navbar .btn,
 .navbar .role-switch-btn {
-    background-color: #b85d19 !important;
+    background-color: var(--signal-amber) !important;
     color: #ffffff !important;
     -webkit-text-fill-color: #ffffff !important;
-    border: 2px solid #161c24 !important;
+    border: 2px solid #ffffff !important;
     border-radius: 0 !important;
-    box-shadow: 2px 2px 0 #161c24 !important;
-    font-family: "Cascadia Code", "Fira Code", Consolas, monospace !important;
-    font-size: 0.78rem !important;
-    font-weight: 700 !important;
+    font-family: var(--font-mono) !important;
+    font-size: 0.76rem !important;
+    font-weight: 800 !important;
     text-transform: uppercase !important;
     letter-spacing: 0.08em !important;
-    padding: 0.38rem 0.8rem !important;
+    padding: 0.38rem 0.85rem !important;
+    clip-path: polygon(6px 0, 100% 0, 100% calc(100% - 6px), calc(100% - 6px) 100%, 0 100%, 0 6px);
     opacity: 1 !important;
     visibility: visible !important;
 }
@@ -440,8 +506,7 @@ footer.footer {
     .navbar .btn:focus,
     .navbar .role-switch-btn:hover,
     .navbar .role-switch-btn:focus {
-        background-color: #8c420c !important;
+        background-color: #c2410c !important;
         color: #ffffff !important;
         -webkit-text-fill-color: #ffffff !important;
-        border-color: #161c24 !important;
     }
